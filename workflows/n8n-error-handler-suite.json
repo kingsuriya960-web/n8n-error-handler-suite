@@ -1,0 +1,78 @@
+{
+  "name": "Error Handler - Lead Enrichment Workflow",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## ERROR HANDLER WORKFLOW\nThis is a standalone workflow. It does nothing on its own.\n\nTo activate it:\n1. Import & activate this workflow\n2. Open your main 'B2B Lead Enrichment & AI Outreach' workflow\n3. Go to its Settings -> Error Workflow -> select THIS workflow from the dropdown\n4. Any node failure in the main workflow will now trigger this and post to Slack automatically",
+        "height": 220,
+        "width": 380
+      },
+      "id": "sticky-error",
+      "name": "Setup Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -180
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "error-trigger",
+      "name": "On Workflow Error",
+      "type": "n8n-nodes-base.errorTrigger",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "YOUR_SLACK_CHANNEL_ID",
+          "mode": "id"
+        },
+        "text": "=\ud83d\udea8 Lead Enrichment workflow failed: {{ $json.execution.error.message }}",
+        "otherOptions": {}
+      },
+      "id": "notify-slack-error",
+      "name": "Notify Slack: Error",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        60,
+        60
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "SLACK_CRED_ID",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "On Workflow Error": {
+      "main": [
+        [
+          {
+            "node": "Notify Slack: Error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "versionId": "1",
+  "meta": {
+    "instanceId": "b2b-lead-enrichment-error-handler"
+  }
+}
